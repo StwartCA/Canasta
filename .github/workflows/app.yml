@@ -1,0 +1,12 @@
+name: APK
+on: push
+permissions:
+ contents: write
+jobs:
+ apk:
+  runs-on: ubuntu-latest
+  env:
+   GH_TOKEN: ${{github.token}}
+  steps:
+  - uses: actions/checkout@v6
+  - run: export JAVA_HOME=$JAVA_HOME_17_X64;unzip -q *.zip;cd canasta-app;npm ci;npx expo prebuild -p android --no-install;cd android;bash gradlew assembleRelease;gh release create v1 app/build/outputs/apk/release/*.apk
