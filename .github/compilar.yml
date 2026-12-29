@@ -1,0 +1,31 @@
+name: Compilar Canasta
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: unzip -q canasta-android.zip
+      - run: npm ci
+        working-directory: canasta-app
+      - run: npx expo prebuild -p android --no-install
+        working-directory: canasta-app
+      - run: bash ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+        working-directory: canasta-app/android
+      - run: |
+          cp canasta-app/android/app/build/outputs/apk/release/app-release.apk canasta.apk
+          gh release create "v${{ github.run_number }}" canasta.apk --target "$GITHUB_SHA" --title "Canasta ${{ github.run_number }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
